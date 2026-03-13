@@ -11,6 +11,20 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+-- Ensure supabase_functions schema and a migration-time stub for http_request
+-- This stub prevents migration failures when triggers reference
+-- supabase_functions.http_request before runtime functions are deployed.
+CREATE SCHEMA IF NOT EXISTS supabase_functions;
+
+CREATE OR REPLACE FUNCTION supabase_functions.http_request() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    AS $$
+BEGIN
+  -- Migration-time stub: do nothing and return the row unchanged.
+  RETURN NEW;
+END;
+$$;
+
 
 CREATE EXTENSION IF NOT EXISTS "pg_cron" WITH SCHEMA "pg_catalog";
 
